@@ -1,0 +1,540 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+/* ── Design tokens ───────────────────────────────────────────────────────── */
+:root {
+  /* Core palette */
+  --bg:           #0f0f13;
+  --bg-2:         #16161d;
+  --bg-3:         #1e1e28;
+  --surface:      rgba(255,255,255,0.04);
+  --surface-hover:rgba(255,255,255,0.07);
+  --border:       rgba(255,255,255,0.10);
+  --border-focus: rgba(130,100,255,0.70);
+  --fg:           #f0f0f8;
+  --fg-2:         #a8a8c0;
+  --fg-3:         #6a6a88;
+
+  /* Accent — purple → teal gradient */
+  --accent-1:     #7c5cfc;
+  --accent-2:     #3ecfcf;
+  --accent-grad:  linear-gradient(135deg, #7c5cfc 0%, #3ecfcf 100%);
+  --accent-glow:  0 0 24px rgba(124,92,252,0.40);
+
+  /* Feedback */
+  --ok:           #34d399;
+  --ok-bg:        rgba(52,211,153,0.12);
+  --bad:          #f87171;
+  --bad-bg:       rgba(248,113,113,0.12);
+  --warn-bg:      rgba(251,191,36,0.12);
+
+  /* Geometry */
+  --radius-sm:    8px;
+  --radius:       14px;
+  --radius-lg:    20px;
+
+  /* Typography */
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--fg);
+  background: var(--bg);
+}
+
+/* ── Light mode override ─────────────────────────────────────────────────── */
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg:           #f4f4fb;
+    --bg-2:         #ebebf6;
+    --bg-3:         #e0e0f0;
+    --surface:      rgba(0,0,0,0.03);
+    --surface-hover:rgba(0,0,0,0.06);
+    --border:       rgba(0,0,0,0.10);
+    --border-focus: rgba(100,70,230,0.60);
+    --fg:           #1a1a2e;
+    --fg-2:         #4a4a6a;
+    --fg-3:         #8888aa;
+    --accent-glow:  0 0 24px rgba(124,92,252,0.20);
+  }
+}
+
+/* ── Reset ───────────────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  min-height: 100dvh;
+  /* subtle mesh background */
+  background-image:
+    radial-gradient(ellipse 80% 60% at 20% 10%, rgba(124,92,252,0.10) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 40% at 80% 90%, rgba(62,207,207,0.08) 0%, transparent 60%);
+  background-attachment: fixed;
+}
+
+#root {
+  min-height: 100dvh;
+  padding: 2.5rem 1rem 4rem;
+}
+
+/* ── Layout ──────────────────────────────────────────────────────────────── */
+.app {
+  max-width: 38rem;
+  margin: 0 auto;
+}
+
+/* ── Utility ─────────────────────────────────────────────────────────────── */
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px;
+  padding: 0; margin: -1px; overflow: hidden;
+  clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+}
+
+/* ── Header ──────────────────────────────────────────────────────────────── */
+.header {
+  margin-bottom: 2.25rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.title {
+  font-size: 1.85rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  margin-bottom: 0.3rem;
+  background: var(--accent-grad);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  display: inline-block;
+}
+
+.lede {
+  color: var(--fg-2);
+  font-size: 0.95rem;
+  margin-bottom: 0.75rem;
+}
+
+/* ── Link-style button (change profile) ─────────────────────────────────── */
+.btn.linkish {
+  border: none;
+  background: none;
+  color: var(--accent-1);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  font-size: 0.88rem;
+  font-family: inherit;
+  padding: 0;
+  transition: color 0.15s;
+}
+.btn.linkish:hover { color: var(--accent-2); }
+.btn.linkish:focus-visible { outline: 2px solid var(--accent-1); border-radius: 4px; }
+
+/* ── Panel (glassmorphism card) ─────────────────────────────────────────── */
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem 1.5rem 1.75rem;
+  margin-bottom: 1.25rem;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: box-shadow 0.2s, border-color 0.2s;
+}
+.panel:hover {
+  border-color: rgba(255,255,255,0.16);
+  box-shadow: 0 4px 32px rgba(0,0,0,0.18);
+}
+
+/* ── Form fields ─────────────────────────────────────────────────────────── */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-bottom: 1.25rem;
+}
+
+.label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--fg-3);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+input[type='text'],
+textarea.study-textarea {
+  font: inherit;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-2);
+  color: var(--fg);
+  transition: border-color 0.15s, box-shadow 0.15s;
+  width: 100%;
+}
+input[type='text']:focus-visible,
+textarea.study-textarea:focus-visible {
+  outline: none;
+  border-color: var(--border-focus);
+  box-shadow: 0 0 0 3px rgba(124,92,252,0.18);
+}
+
+textarea.study-textarea {
+  resize: vertical;
+  min-height: 190px;
+  line-height: 1.65;
+}
+
+/* ── Char count ──────────────────────────────────────────────────────────── */
+.char-count {
+  font-size: 0.78rem;
+  color: var(--fg-3);
+  margin-top: -0.6rem;
+  margin-bottom: 0.75rem;
+  transition: color 0.2s;
+}
+.char-count.ok { color: var(--ok); }
+
+/* ── Onboarding ──────────────────────────────────────────────────────────── */
+.onboarding { margin-bottom: 2rem; }
+
+/* Step progress bar */
+.step-bar {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 0.6rem;
+}
+.step-segment {
+  flex: 1;
+  height: 4px;
+  border-radius: 99px;
+  background: var(--border);
+  overflow: hidden;
+  transition: background 0.3s;
+}
+.step-segment.done,
+.step-segment.active {
+  background: var(--bg-3);
+}
+.step-segment-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: var(--accent-grad);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.4s cubic-bezier(0.4,0,0.2,1);
+}
+.step-segment.done   .step-segment-fill { transform: scaleX(1); }
+.step-segment.active .step-segment-fill { transform: scaleX(0.5); }
+
+/* Legacy dot fallback (still used) */
+.step-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--border);
+  transition: background 0.2s, transform 0.2s;
+}
+.step-dot.active { background: var(--accent-1); transform: scale(1.4); }
+.step-dot.done   { background: var(--accent-1); opacity: 0.45; }
+
+.step-indicator {
+  font-size: 0.82rem;
+  color: var(--fg-3);
+  margin: 0 0 1.25rem;
+  font-weight: 600;
+}
+
+/* Panel headings */
+.panel-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-bottom: 0.4rem;
+  color: var(--fg);
+}
+.panel-help {
+  margin-bottom: 1.1rem;
+  font-size: 0.9rem;
+  color: var(--fg-2);
+}
+
+/* ── Difficulty picker ───────────────────────────────────────────────────── */
+.difficulty-fieldset { margin: 0 0 1.1rem; padding: 0; border: none; }
+.difficulty-options  { display: flex; flex-direction: column; gap: 0.55rem; }
+
+.difficulty-option {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  cursor: pointer;
+  padding: 0.7rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-2);
+  transition: border-color 0.18s, background 0.18s, box-shadow 0.18s;
+}
+.difficulty-option:hover { border-color: rgba(124,92,252,0.4); background: var(--surface-hover); }
+.difficulty-option.selected {
+  border-color: var(--accent-1);
+  background: rgba(124,92,252,0.10);
+  box-shadow: 0 0 0 3px rgba(124,92,252,0.12);
+}
+.difficulty-option input[type='radio'] { accent-color: var(--accent-1); }
+.diff-label { display: flex; flex-direction: column; gap: 0.1rem; line-height: 1.3; }
+.diff-desc  { font-size: 0.8rem; color: var(--fg-3); }
+
+/* ── Actions row ─────────────────────────────────────────────────────────── */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+/* ── Buttons ─────────────────────────────────────────────────────────────── */
+.btn {
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.9rem;
+  padding: 0.6rem 1.2rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  background: var(--bg-2);
+  color: var(--fg);
+  transition: transform 0.12s, box-shadow 0.12s, background 0.15s, border-color 0.15s;
+}
+.btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.22);
+}
+.btn:active:not(:disabled) { transform: translateY(0); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.btn.primary {
+  background: var(--accent-grad);
+  color: #fff;
+  border: none;
+  box-shadow: var(--accent-glow);
+}
+.btn.primary:hover:not(:disabled) {
+  box-shadow: var(--accent-glow), 0 4px 20px rgba(124,92,252,0.30);
+}
+
+.btn.secondary {
+  background: transparent;
+  color: var(--fg-2);
+  border-color: var(--border);
+}
+.btn.secondary:hover:not(:disabled) {
+  background: var(--surface-hover);
+  color: var(--fg);
+}
+
+/* ── Error / feedback banners ────────────────────────────────────────────── */
+.error {
+  margin-bottom: 1rem;
+  padding: 0.65rem 0.9rem;
+  border-radius: var(--radius-sm);
+  background: var(--bad-bg);
+  border: 1px solid rgba(248,113,113,0.25);
+  color: var(--bad);
+  font-size: 0.88rem;
+}
+
+.feedback {
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+  font-size: 0.92rem;
+  padding: 0.6rem 0.85rem;
+  border-radius: var(--radius-sm);
+}
+.feedback.ok  { color: var(--ok);  background: var(--ok-bg);  }
+.feedback.bad { color: var(--bad); background: var(--bad-bg); }
+
+/* ── Quiz question card ──────────────────────────────────────────────────── */
+.mcq { border: none; padding: 0; }
+
+.question {
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.5;
+  padding: 0;
+  margin-bottom: 0.3rem;
+  color: var(--fg);
+}
+
+.meta {
+  margin-bottom: 1rem;
+  font-size: 0.8rem;
+  color: var(--fg-3);
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+/* Topic / difficulty pills in meta */
+.meta-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.18rem 0.55rem;
+  border-radius: 99px;
+  background: var(--surface-hover);
+  border: 1px solid var(--border);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--fg-2);
+}
+
+/* ── Answer options ──────────────────────────────────────────────────────── */
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.option {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  cursor: pointer;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-2);
+  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s, transform 0.1s;
+  position: relative;
+}
+.option:hover {
+  border-color: rgba(124,92,252,0.40);
+  background: var(--surface-hover);
+  transform: translateX(2px);
+}
+.option.selected {
+  border-color: var(--accent-1);
+  background: rgba(124,92,252,0.10);
+  box-shadow: 0 0 0 3px rgba(124,92,252,0.12);
+}
+.option input[type='radio'] {
+  margin-top: 0.25rem;
+  flex-shrink: 0;
+  accent-color: var(--accent-1);
+}
+.option span { line-height: 1.5; font-size: 0.93rem; }
+
+/* ── Quiz score counter ──────────────────────────────────────────────────── */
+.score-counter {
+  display: flex;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+.score-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.7rem;
+  border-radius: 99px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  border: 1px solid var(--border);
+}
+.score-chip.correct { background: var(--ok-bg); color: var(--ok); border-color: rgba(52,211,153,0.3); }
+.score-chip.wrong   { background: var(--bad-bg); color: var(--bad); border-color: rgba(248,113,113,0.3); }
+
+/* ── Mastery section ─────────────────────────────────────────────────────── */
+.subhead {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--fg-3);
+  margin-bottom: 0.75rem;
+}
+
+.mastery-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.mastery-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.8rem;
+  border-radius: 99px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  border: 1px solid var(--border);
+  background: var(--bg-2);
+  color: var(--fg-2);
+}
+.mastery-chip-bar {
+  width: 40px;
+  height: 5px;
+  border-radius: 99px;
+  background: var(--bg-3);
+  overflow: hidden;
+}
+.mastery-chip-bar-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: var(--accent-grad);
+  transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+}
+
+/* Legacy mastery line fallback */
+.mastery-line {
+  margin: 0;
+  font-size: 0.9rem;
+  word-break: break-word;
+  color: var(--fg-2);
+}
+
+/* ── Loading spinner ─────────────────────────────────────────────────────── */
+.spinner-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding: 2rem 0 1rem;
+}
+.spinner {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  border: 3px solid var(--border);
+  border-top-color: var(--accent-1);
+  animation: spin 0.75s linear infinite;
+}
+.spinner-label {
+  font-size: 0.9rem;
+  color: var(--fg-2);
+  font-weight: 500;
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ── Start panel ─────────────────────────────────────────────────────────── */
+.start-hero {
+  text-align: center;
+  padding: 1.5rem 0 0.5rem;
+}
+.start-icon {
+  font-size: 2.5rem;
+  margin-bottom: 0.75rem;
+  display: block;
+}
+.start-desc {
+  font-size: 0.92rem;
+  color: var(--fg-2);
+  max-width: 28rem;
+  margin: 0 auto 1.5rem;
+  line-height: 1.65;
+}
+
+/* ── Buttons inside quiz panels ──────────────────────────────────────────── */
+.quiz .actions { margin-top: 1.25rem; }

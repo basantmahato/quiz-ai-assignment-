@@ -2,13 +2,13 @@ const OpenAI = require("openai");
 const { acquire } = require("../utils/rateLimiter");
 
 // ── Retry config ──────────────────────────────────────────────────────────────
-// Gemini free tier = 15 RPM. Our rate limiter caps at 10 RPM (6 s gap).
+// OpenRouter free API limits vary. Our rate limiter caps at 10 RPM (6 s gap).
 // If we still get a 429 (burst / shared quota), we retry with backoff.
 const MAX_RETRIES = 3;
 const BASE_DELAY_MS = 15_000; // 15 s, 30 s, 60 s
 
 /**
- * Returns an OpenAI client pointed at Gemini's OpenAI-compatible endpoint.
+ * Returns an OpenAI client pointed at the OpenAI-compatible endpoint.
  * maxRetries: 0 — we manage retries ourselves.
  */
 function getClient(apiKey, baseUrl) {
@@ -34,9 +34,17 @@ function getDelayMs(err, attempt) {
   return BASE_DELAY_MS * Math.pow(2, attempt); // 15 s → 30 s → 60 s
 }
 
-function isRateLimitError(err) {
+function isRetryableRateLimitError(err) {
   const status = err?.status ?? err?.response?.status ?? err?.statusCode;
   const msg = String(err?.message ?? "").toLowerCase();
+  
+  if (msg.includes("limit: 0") || msg.includes("upstream")) {
+    // If the limit is 0, the API key does not have free tier access.
+    // If it mentions "upstream", openrouter is globally rate-limited out of our control.
+    // This is not retryable on our end without waiting hours.
+    return false;
+  }
+
   return (
     status === 429 ||
     msg.includes("429") ||
@@ -47,7 +55,7 @@ function isRateLimitError(err) {
 }
 
 /**
- * Makes a rate-limited, auto-retrying chat completion call to Gemini.
+ * Makes a rate-limited, auto-retrying chat completion call to the AI API.
  */
 async function chatJson({ apiKey, baseUrl, model, system, user }) {
   const client = getClient(apiKey, baseUrl);
@@ -72,7 +80,7 @@ async function chatJson({ apiKey, baseUrl, model, system, user }) {
       if (!content) throw new Error("Empty model response");
       return parseJsonContent(content);
     } catch (err) {
-      if (!isRateLimitError(err)) throw err; // non-rate-limit → bubble up
+      if (!isRetryableRateLimitError(err)) throw err; // non-rate-limit → bubble up
 
       lastErr = err;
       if (attempt === MAX_RETRIES) break; // no more retries

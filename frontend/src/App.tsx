@@ -98,6 +98,15 @@ export default function App() {
       setStudyText(profile.studyText)
       setOnboarded(true)
       setError(null)
+
+      if (profile.questions && profile.questions.length > 0) {
+        setInitialQuestions(profile.questions)
+        setInitialIndex(0)
+        setCurrentQuestion(profile.questions[0])
+        setMastery({})
+        setSelectedOption('')
+        setInQuiz(true)
+      }
     },
     []
   )
@@ -111,9 +120,9 @@ export default function App() {
     setLoading(true)
     setLastCorrect(null)
     try {
-      const res = studyText.trim()
-        ? await initQuizFromText({ text: studyText.trim(), preferredDifficulty: preferredDifficulty || undefined })
-        : await initQuizFromContentId({ contentId: contentId.trim(), preferredDifficulty: preferredDifficulty || undefined })
+      const res = contentId.trim()
+        ? await initQuizFromContentId({ contentId: contentId.trim(), preferredDifficulty: preferredDifficulty || undefined })
+        : await initQuizFromText({ text: studyText.trim(), preferredDifficulty: preferredDifficulty || undefined })
 
       setContentId(res.contentId)
       setInitialQuestions(res.questions)

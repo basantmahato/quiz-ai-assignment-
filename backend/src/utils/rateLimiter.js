@@ -1,10 +1,10 @@
 /**
  * rateLimiter.js
  *
- * A simple token-bucket rate limiter that throttles all outbound Gemini
- * requests to stay safely under the free-tier limit of 15 RPM.
+ * A simple token-bucket rate limiter that throttles all outbound AI
+ * requests to stay safely under free-tier limits.
  *
- * By default we allow MAX_REQUESTS_PER_MINUTE = 10 (leaves 5 RPM buffer).
+ * By default we allow MAX_REQUESTS_PER_MINUTE = 10.
  * Each call to `acquire()` resolves only when a token is available.
  */
 
@@ -18,7 +18,7 @@ let processing = false;
 
 /**
  * Returns a Promise that resolves when the caller may proceed with
- * a Gemini API request (respecting the rate limit).
+ * an AI API request (respecting the rate limit).
  */
 function acquire() {
   return new Promise((resolve) => {

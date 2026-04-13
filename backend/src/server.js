@@ -1,7 +1,3 @@
-/**
- * Required env: GEMINI_API_KEY, MONGODB_URI
- * Optional: PORT (default 3000), GEMINI_MODEL (default gemini-2.0-flash)
- */
 const mongoose = require("mongoose");
 const { loadEnv } = require("./config/env");
 const { createApp } = require("./app");

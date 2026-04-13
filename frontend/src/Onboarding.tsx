@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { completeOnboarding, initQuizFromText } from './api'
-import type { Difficulty, OnboardingCompleteResponse } from './types'
+import type { Difficulty, Mcq, OnboardingCompleteResponse } from './types'
 
 type Step = 1 | 2 | 3
 
@@ -13,7 +13,7 @@ const DIFFICULTIES: { value: Difficulty; label: string; desc: string }[] = [
 ]
 
 type Props = {
-  onComplete: (profile: OnboardingCompleteResponse & { studyText: string }) => void
+  onComplete: (profile: OnboardingCompleteResponse & { studyText: string; questions?: Mcq[] }) => void
 }
 
 export function Onboarding({ onComplete }: Props) {
@@ -46,7 +46,7 @@ export function Onboarding({ onComplete }: Props) {
         contentId: quizRes.contentId,
         difficulty,
       })
-      onComplete({ ...profile, studyText: studyText.trim() })
+      onComplete({ ...profile, studyText: studyText.trim(), questions: quizRes.questions })
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not save profile')
     } finally {

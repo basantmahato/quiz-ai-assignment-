@@ -117,10 +117,10 @@ async function initQuiz(body, env) {
 
   const questions = await generateInitialQuestions(
     contextTexts,
-    env.geminiApiKey,
-    env.geminiModel,
+    env.aiApiKey,
+    env.aiModel,
     preferredDifficulty,
-    env.geminiBaseUrl
+    env.aiBaseUrl
   );
 
   return { contentId, questions };
@@ -187,9 +187,9 @@ async function submitAnswer(body, env) {
       relevantChunks: relevant,
       wasCorrect: isCorrect,
     },
-    env.geminiApiKey,
-    env.geminiModel,
-    env.geminiBaseUrl
+    env.aiApiKey,
+    env.aiModel,
+    env.aiBaseUrl
   );
 
   return {

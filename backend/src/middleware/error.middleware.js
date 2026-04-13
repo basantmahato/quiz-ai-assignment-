@@ -1,4 +1,3 @@
-const { MulterError } = require("multer");
 const { APIError } = require("openai");
 
 function errorMiddleware(err, req, res, next) {
@@ -10,12 +9,6 @@ function errorMiddleware(err, req, res, next) {
     return res.status(err.statusCode).json({ error: err.message });
   }
 
-  if (err instanceof MulterError) {
-    if (err.code === "LIMIT_FILE_SIZE") {
-      return res.status(400).json({ error: "File too large (max 10MB)" });
-    }
-    return res.status(400).json({ error: err.message });
-  }
 
   if (err.name === "ValidationError") {
     return res.status(400).json({ error: err.message });
@@ -27,8 +20,12 @@ function errorMiddleware(err, req, res, next) {
 
   if (err instanceof APIError) {
     const status = err.status >= 400 && err.status < 600 ? err.status : 502;
+    let msg = err.message;
+    if (status === 404) msg = "Invalid API Endpoint or Model Name (404 Not Found).";
+    if (status === 403) msg = "API Key error: Your key is invalid or leaked (403 Forbidden).";
+    if (status === 401) msg = "Invalid API Key (401 Unauthorized).";
     return res.status(status).json({
-      error: status === 502 ? "Upstream model request failed" : err.message,
+      error: status === 502 ? "Upstream model request failed" : msg,
     });
   }
 

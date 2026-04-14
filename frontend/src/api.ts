@@ -5,7 +5,7 @@ import type {
 } from './types'
 
 // Set VITE_API_URL when the API is not same-origin (e.g. production); leave unset to use the Vite dev proxy to localhost:3000.
-const API_BASE = import.meta.env.VITE_API_URL ?? ''
+const API_BASE = import.meta.env.VITE_API_URL ?? 'https://quiz-ai-assignment.onrender.com'
 
 async function readJson(res: Response): Promise<unknown> {
   const text = await res.text()
